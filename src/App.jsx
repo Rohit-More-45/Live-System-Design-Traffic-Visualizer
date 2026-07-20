@@ -15,7 +15,7 @@ const TICK_BASE = 900;
 const PKT_SLOW = 2200;
 const PKT_FAST = 1400;
 
-const C = { flow: '#60a5fa', ok: '#34d399', fail: '#f87171', path: '#fbbf24' };
+const C = { flow: '#5eb1ff', ok: '#3dd9a4', fail: '#ff6b7a', path: '#ffc65c' };
 
 // What each component actually does — shown on hover
 const NODE_INFO = {
@@ -257,50 +257,50 @@ export default function App() {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-neutral-950 text-neutral-100 overflow-hidden" >
+    <div className="flex flex-col h-screen overflow-hidden" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
       {/* Header */}
-      < header className="flex items-center justify-between h-14 px-6 flex-shrink-0 bg-neutral-900 border-b border-neutral-800" >
-        <div className="flex items-center gap-3" >
-          <span className="text-lg leading-none" >🔗</span>
-          < span className="font-semibold text-sm tracking-tight text-neutral-100" > SysViz </span>
-          < span className="text-xs text-neutral-500 hidden sm:inline" > Live traffic visualizer </span>
+      <header className="flex items-center justify-between h-14 px-6 flex-shrink-0"
+        style={{ background: 'var(--bg-raised)', borderBottom: '1px solid var(--line)' }}>
+        <div className="flex items-center gap-3">
+          <span className={`w-2 h-2 rounded-full flex-shrink-0 ${running ? 'live-dot' : ''}`}
+            style={{ background: running ? 'var(--ok)' : 'var(--text-faint)' }} />
+          <span className="font-display font-semibold text-[15px] tracking-tight">SysViz</span>
+          <span className="eyebrow hidden sm:inline" style={{ letterSpacing: '.12em' }}>Live traffic visualizer</span>
         </div>
 
-        < div className="flex-1 flex justify-center" >
+        <div className="flex-1 flex justify-center">
           {scaleEvent && (
-            <div className={
-              `text-xs font-medium px-3 py-1 rounded-full border ${scaleEvent === 'up' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                : 'bg-red-500/10 text-red-400 border-red-500/20'
-              }`
-            }>
-              {scaleEvent === 'up' ? 'Scaling up' : 'Scaling down'
-              }
+            <div className="pill-pop font-mono text-[11px] font-medium px-3 py-1 rounded-full border"
+              style={scaleEvent === 'up'
+                ? { background: 'rgba(61,217,164,.1)', color: 'var(--ok)', borderColor: 'rgba(61,217,164,.25)' }
+                : { background: 'rgba(255,107,122,.1)', color: 'var(--fail)', borderColor: 'rgba(255,107,122,.25)' }}>
+              {scaleEvent === 'up' ? '▲ Scaling up' : '▼ Scaling down'}
             </div>
           )}
         </div>
 
-        < div className="flex gap-2" >
+        <div className="flex gap-2">
           <button onClick={() => setRunning(r => !r)}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors ${running ? 'bg-amber-500/15 text-amber-400 hover:bg-amber-500/25'
-              : 'bg-blue-500/15 text-blue-400 hover:bg-blue-500/25'
-              }`}>
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
+            style={running
+              ? { background: 'rgba(255,198,92,.12)', color: 'var(--path)', border: '1px solid rgba(255,198,92,.25)' }
+              : { background: 'rgba(94,177,255,.12)', color: 'var(--flow)', border: '1px solid rgba(94,177,255,.25)' }}>
             {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             {running ? 'Pause' : 'Auto'}
           </button>
-          < button onClick={reset}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium bg-neutral-800 text-neutral-400 hover:bg-neutral-700 hover:text-neutral-200 transition-colors" >
+          <button onClick={reset}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
+            style={{ background: 'var(--bg-inset)', color: 'var(--text-dim)', border: '1px solid var(--line)' }}>
             <RotateCcw className="w-3.5 h-3.5" /> Reset
           </button>
         </div>
       </header>
 
-      < div className="flex flex-1 overflow-hidden min-h-0" >
+      <div className="flex flex-1 overflow-hidden min-h-0">
         {/* Canvas */}
-        < div className="flex-1 relative p-5 min-w-0" >
-          <div className="absolute top-8 left-8 z-10 text-[11px] font-semibold tracking-widest uppercase text-neutral-600" >
-            System Topology
-          </div>
-          < Canvas
+        <div className="flex-1 relative p-5 min-w-0">
+          <div className="absolute top-8 left-8 z-10 eyebrow">System Topology</div>
+          <Canvas
             handlers={handlers}
             packets={packets}
             nodeGlow={nodeGlow}
@@ -310,118 +310,132 @@ export default function App() {
             onHover={setHoverInfo}
           />
           {hoverInfo && (
-            <div className="absolute z-30 bg-neutral-900 border border-neutral-700 rounded-lg px-3.5 py-2.5 text-xs text-neutral-300 pointer-events-none shadow-xl max-w-[220px]"
-              style={{ left: hoverInfo.x + 14, top: hoverInfo.y - 10 }}>
-              <div className="font-semibold text-neutral-100 mb-1 flex items-center gap-1.5" >
-                {
-                  hoverInfo.image ? (
-                    <img src={hoverInfo.image} alt="" className="w-4 h-4 object-contain" />
-                  ) : (
-                    <span>{hoverInfo.symbol} </span>
-                  )}
-                <span>{hoverInfo.title} </span>
+            <div className="absolute z-30 rounded-xl px-3.5 py-2.5 text-xs pointer-events-none max-w-[230px]"
+              style={{
+                left: hoverInfo.x + 14, top: hoverInfo.y - 10,
+                background: 'var(--bg-raised)', border: '1px solid var(--line-strong)',
+                boxShadow: '0 12px 32px rgba(0,0,0,.55)', color: 'var(--text-dim)',
+              }}>
+              <div className="font-semibold mb-1 flex items-center gap-1.5" style={{ color: 'var(--text)' }}>
+                {hoverInfo.image ? (
+                  <img src={hoverInfo.image} alt="" className="w-4 h-4 object-contain" />
+                ) : (
+                  <span>{hoverInfo.symbol}</span>
+                )}
+                <span>{hoverInfo.title}</span>
               </div>
-              < div className="text-neutral-400 leading-snug" > {hoverInfo.desc} </div>
-              {hoverInfo.extra && <div className="text-neutral-500 mt-1.5 pt-1.5 border-t border-neutral-800" > {hoverInfo.extra} </div>}
+              <div className="leading-snug">{hoverInfo.desc}</div>
+              {hoverInfo.extra && (
+                <div className="font-mono mt-1.5 pt-1.5" style={{ color: 'var(--text-faint)', borderTop: '1px solid var(--line)' }}>
+                  {hoverInfo.extra}
+                </div>
+              )}
             </div>
           )}
         </div>
 
         {/* Panel */}
-        <aside className="w-80 flex-shrink-0 bg-neutral-900 border-l border-neutral-800 overflow-y-auto p-5 flex flex-col gap-5 scrollbar-thin" >
+        <aside className="w-80 flex-shrink-0 overflow-y-auto p-4 flex flex-col gap-3 scrollbar-thin"
+          style={{ background: 'var(--bg)', borderLeft: '1px solid var(--line)' }}>
 
-          <Section title="Send Traffic" >
-            <div className="grid grid-cols-4 gap-2 mb-3" >
-              {
-                [5, 10, 50, 100].map(n => (
-                  <button key={n} onClick={() => fireBurst(n)}
-                    className="py-2 rounded-lg text-sm font-medium bg-blue-500/10 text-blue-300 hover:bg-blue-500/20 active:scale-95 transition-all" >
-                    {n}
-                  </button>
-                ))}
+          <Section title="Send Traffic">
+            <div className="grid grid-cols-4 gap-2 mb-3">
+              {[5, 10, 50, 100].map(n => (
+                <button key={n} onClick={() => fireBurst(n)} className="btn-burst">{n}</button>
+              ))}
             </div>
-            < div className="flex gap-2" >
+            <div className="flex gap-2">
               <input
                 type="number" min="1" max="500" placeholder="Custom amount"
                 value={customBurst} onChange={e => setCustomBurst(e.target.value)}
-                className="flex-1 min-w-0 bg-neutral-950 border border-neutral-800 rounded-lg text-neutral-100 text-sm px-3 py-2 outline-none focus:border-blue-500/50 placeholder:text-neutral-600"
+                className="flex-1 min-w-0 rounded-lg text-sm px-3 py-2 outline-none font-mono"
+                style={{ background: 'var(--bg-inset)', border: '1px solid var(--line)', color: 'var(--text)' }}
               />
               <button
                 onClick={() => { const n = parseInt(customBurst); if (n > 0) fireBurst(Math.min(n, 500)); }}
-                className="px-4 rounded-lg text-sm font-medium bg-neutral-800 text-neutral-200 hover:bg-neutral-700 active:scale-95 transition-all" >
+                className="px-4 rounded-lg text-sm font-medium active:scale-95 transition-all"
+                style={{ background: 'var(--line-strong)', color: 'var(--text)' }}>
                 Send
               </button>
             </div>
           </Section>
 
-          < Section title="Settings" >
-            <div className="mb-4" >
-              <div className="flex justify-between text-xs text-neutral-500 mb-2" >
-                <span>Speed </span><span className="text-neutral-300 font-medium">{speed}×</span >
+          <Section title="Settings">
+            <div className="mb-4">
+              <div className="flex justify-between text-xs mb-2" style={{ color: 'var(--text-faint)' }}>
+                <span>Speed</span>
+                <span className="font-mono font-medium" style={{ color: 'var(--text)' }}>{speed}×</span>
               </div>
-              < input type="range" min="0.25" max="4" step="0.25" value={speed}
-                onChange={e => setSpeed(Number(e.target.value))}
-                className="w-full accent-blue-400" />
+              <input type="range" min="0.25" max="4" step="0.25" value={speed}
+                onChange={e => setSpeed(Number(e.target.value))} className="w-full" />
             </div>
-            < div >
-              <div className="text-xs text-neutral-500 mb-2" > Load Balancing </div>
-              < div className="flex bg-neutral-950 border border-neutral-800 rounded-lg p-0.5 gap-0.5" >
-                {
-                  [['round', 'Round-robin'], ['least', 'Least conn.']].map(([val, label]) => (
-                    <button key={val} onClick={() => setLbAlgo(val)}
-                      className={`flex-1 py-1.5 rounded-md text-xs font-medium transition-colors ${lbAlgo === val ? 'bg-neutral-700 text-neutral-100' : 'text-neutral-500 hover:text-neutral-300'
-                        }`}>
-                      {label}
-                    </button>
-                  ))}
+            <div>
+              <div className="text-xs mb-2" style={{ color: 'var(--text-faint)' }}>Load Balancing</div>
+              <div className="flex rounded-lg p-0.5 gap-0.5" style={{ background: 'var(--bg-inset)', border: '1px solid var(--line)' }}>
+                {[['round', 'Round-robin'], ['least', 'Least conn.']].map(([val, label]) => (
+                  <button key={val} onClick={() => setLbAlgo(val)}
+                    className="flex-1 py-1.5 rounded-md text-xs font-medium transition-colors"
+                    style={lbAlgo === val
+                      ? { background: 'var(--line-strong)', color: 'var(--text)' }
+                      : { color: 'var(--text-faint)' }}>
+                    {label}
+                  </button>
+                ))}
               </div>
             </div>
           </Section>
 
-          < Section title="Live Stats" >
-            <div className="grid grid-cols-2 gap-2 mb-3" >
-              <Stat label="Sent" val={stats.sent} col="#e5e5e5" />
+          <Section title="Live Stats">
+            <div className="grid grid-cols-2 gap-2 mb-3">
+              <Stat label="Sent" val={stats.sent} col="var(--text)" />
               <Stat label="In-flight" val={stats.inFlight} col={C.flow} />
               <Stat label="Completed" val={stats.completed} col={C.ok} />
               <Stat label="Failed" val={stats.failed} col={C.fail} />
             </div>
-            < div className="h-16 mb-3" >
-              <ResponsiveContainer width="100%" height="100%" >
-                <LineChart data={history}>
-                  <XAxis dataKey="t" hide /> <YAxis hide />
-                  <RTooltip contentStyle={{ background: '#171717', border: '1px solid #333', borderRadius: 6, fontSize: 11 }} labelFormatter={() => ''} />
-                  < Line type="monotone" dataKey="sent" stroke={C.flow} dot={false} strokeWidth={1.5} />
+            <div className="h-16 mb-3 rounded-lg overflow-hidden" style={{ background: 'var(--bg-inset)', border: '1px solid var(--line)' }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={history} margin={{ top: 8, right: 8, bottom: 4, left: 8 }}>
+                  <XAxis dataKey="t" hide /><YAxis hide />
+                  <RTooltip contentStyle={{ background: '#0f141c', border: '1px solid #263140', borderRadius: 8, fontSize: 11 }} labelFormatter={() => ''} />
+                  <Line type="monotone" dataKey="sent" stroke={C.flow} dot={false} strokeWidth={1.5} />
                   <Line type="monotone" dataKey="completed" stroke={C.ok} dot={false} strokeWidth={1.5} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
-            < div className="flex flex-col gap-1.5 text-sm" >
+            <div className="flex flex-col gap-1.5 text-sm">
               <Row label="Cache hit rate" val={`${hitRate}%`} />
-              < Row label="Avg latency" val={`${avgLatency} ms`} />
-              < Row label="Active handlers" val={alive.length} />
+              <Row label="Avg latency" val={`${avgLatency} ms`} />
+              <Row label="Active handlers" val={alive.length} />
               <Row label="Queue depth" val={queueDepth} warn={queueDepth > 8} />
             </div>
           </Section>
 
-          < Section title="Handlers" >
-            <div className="flex flex-col gap-1.5" >
-              {
-                handlers.map(h => (
-                  <div key={h.id} onClick={() => toggleHandler(h.id)}
-                    title={h.alive ? 'Click to kill' : 'Click to revive'}
-                    className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg cursor-pointer hover:bg-neutral-800/60 transition-colors ${h.alive ? '' : 'opacity-40'}`}>
-                    <span className="text-sm leading-none flex-shrink-0" > {h.alive ? '⚙️' : '💀'} </span>
-                    < span className="text-xs text-neutral-400 w-14 flex-shrink-0" > {h.label} </span>
-                    < div className="flex-1 h-1.5 bg-neutral-800 rounded-full overflow-hidden" >
-                      <div className="h-full rounded-full bg-blue-400/70 transition-all duration-500" style={{ width: `${h.alive ? h.load : 0}%` }} />
-                    </div>
-                    < span className="text-xs text-neutral-500 w-8 text-right" > {h.alive ? `${Math.round(h.load)}%` : '—'} </span>
+          <Section title="Handlers">
+            <div className="flex flex-col gap-1.5">
+              {handlers.map(h => (
+                <div key={h.id} onClick={() => toggleHandler(h.id)}
+                  title={h.alive ? 'Click to kill' : 'Click to revive'}
+                  className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg cursor-pointer transition-colors ${h.alive ? '' : 'opacity-40'}`}
+                  style={{ background: 'var(--bg-inset)', border: '1px solid var(--line)' }}>
+                  <span className="text-sm leading-none flex-shrink-0">{h.alive ? '⚙️' : '💀'}</span>
+                  <span className="font-mono text-[11px] w-14 flex-shrink-0" style={{ color: 'var(--text-dim)' }}>{h.label}</span>
+                  <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--line)' }}>
+                    <div className="h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${h.alive ? h.load : 0}%`,
+                        background: h.load > 75 ? 'var(--fail)' : h.load > 45 ? 'var(--path)' : 'var(--flow)',
+                      }} />
                   </div>
-                ))}
+                  <span className="font-mono text-[11px] w-9 text-right" style={{ color: 'var(--text-faint)' }}>
+                    {h.alive ? `${Math.round(h.load)}%` : '—'}
+                  </span>
+                </div>
+              ))}
             </div>
           </Section>
 
-          < div className="flex items-center gap-4 text-xs text-neutral-500 px-0.5 pt-1 border-t border-neutral-800" >
+          <div className="flex items-center gap-4 text-xs px-1 pt-2 mt-auto"
+            style={{ color: 'var(--text-faint)', borderTop: '1px solid var(--line)' }}>
             <LegendDot color={C.flow} label="In progress" />
             <LegendDot color={C.ok} label="Success" />
             <LegendDot color={C.fail} label="Failed" />
@@ -459,84 +473,103 @@ function Canvas({ handlers, packets, nodeGlow, getNodeById, queueDepth, onToggle
   ];
 
   return (
-    <div className="relative w-full h-full rounded-xl border border-neutral-800 shadow-sm overflow-hidden" style={{ background: '#111113' }
-    }>
-      <svg viewBox={`0 0 ${VW} ${VH}`} className="absolute inset-0 w-full h-full" preserveAspectRatio="xMidYMid meet" >
+    <div className="canvas-surface relative w-full h-full rounded-2xl overflow-hidden" style={{ border: '1px solid var(--line-strong)' }}>
+      <svg viewBox={`0 0 ${VW} ${VH}`} className="absolute inset-0 w-full h-full" preserveAspectRatio="xMidYMid meet">
         <defs>
-          <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto" >
-            <path d="M0,0 L6,3 L0,6 Z" fill="rgba(255,255,255,0.12)" />
+          <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="rgba(180,200,230,0.14)" />
           </marker>
+          <filter id="pkt-glow" x="-120%" y="-120%" width="340%" height="340%">
+            <feGaussianBlur stdDeviation="3.2" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
 
-        {
-          edges.map((e, i) => {
-            const a = coord(e.a), b = coord(e.b);
-            if (!a || !b) return null;
-            return (
-              <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y}
-                stroke={e.sync ? 'rgba(251,191,36,0.25)' : 'rgba(255,255,255,0.09)'}
-                strokeWidth={e.sync ? 1 : 1.2} strokeDasharray={e.sync ? '5 6' : 'none'} markerEnd="url(#arr)" />
-            );
-          })}
-
-        {
-          packets.map(p => {
-            const pos = packetPos(p);
-            if (!pos) return null;
-            return <circle key={p.id} cx={pos.x} cy={pos.y} r={4.5} fill={p.color} />;
-          })
-        }
-      </svg>
-
-      {
-        allNodes.map(node => {
-          const isHandler = node.group === 'handler';
-          const isDead = isHandler && !node.alive;
-          const active = (nodeGlow[node.id] || 0) > 0;
-          const symbol = isDead ? '💀' : isHandler ? '⚙️' : (node.symbol || '❔');
-          const image = !isDead && !isHandler ? node.image : null;
-          const desc = isHandler ? HANDLER_INFO : (NODE_INFO[node.id] || '');
-          const extra = isHandler ? (isDead ? 'Offline' : `${Math.round(node.load)}% load`) : null;
-
+        {edges.map((e, i) => {
+          const a = coord(e.a), b = coord(e.b);
+          if (!a || !b) return null;
           return (
-            <div key={node.id}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 ${isHandler ? 'cursor-pointer' : 'cursor-default'}`
-              }
-              style={{ left: `${node.x}%`, top: `${node.y}%` }}
-              onClick={isHandler ? () => onToggleHandler(node.id) : undefined}
-              onMouseEnter={(e) => onHover({ x: e.clientX, y: e.clientY, title: isDead ? `${node.label} (offline)` : node.label, desc, extra, symbol, image })}
-              onMouseMove={(e) => onHover(h => h && ({ ...h, x: e.clientX, y: e.clientY }))}
-              onMouseLeave={() => onHover(null)}
-            >
-              <div className={
-                `relative flex flex-col items-center justify-center rounded-lg border px-3.5 py-2.5 transition-colors duration-150 ${isDead ? 'bg-neutral-900 border-neutral-800 opacity-50' : 'bg-neutral-900'
-                }`
-              }
-                style={{
-                  borderColor: isDead ? undefined : active ? nodeColor(node) : 'rgba(255,255,255,0.1)',
-                  minWidth: isHandler ? 70 : 82,
-                }}
-              >
-                {
-                  node.id === 'QUEUE' && queueDepth > 0 && (
-                    <span className="absolute -top-2 -right-2 w-4.5 h-4.5 rounded-full bg-amber-400 text-neutral-900 text-[10px] font-bold flex items-center justify-center">
-                      {queueDepth}
-                    </span>
-                  )
-                }
-                {
-                  image ? (
-                    <img src={image} alt={node.label} className="w-5 h-5 object-contain mb-1" />
-                  ) : (
-                    <span className="text-base leading-none mb-1" > {symbol} </span>
-                  )
-                }
-                <span className="text-[10px] font-medium text-neutral-300 leading-none text-center" > {isDead ? 'Offline' : node.label} </span>
-                {isHandler && !isDead && <span className="text-[9px] text-neutral-500 leading-none mt-1" > {Math.round(node.load)} % </span>}
-              </div>
-            </div>
+            <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y}
+              className={e.sync ? 'edge-sync' : undefined}
+              stroke={e.sync ? 'rgba(255,198,92,0.3)' : 'rgba(180,200,230,0.1)'}
+              strokeWidth={e.sync ? 1 : 1.2} strokeDasharray={e.sync ? '5 6' : 'none'} markerEnd="url(#arr)" />
           );
         })}
+
+        {packets.map(p => {
+          const pos = packetPos(p);
+          if (!pos) return null;
+          return (
+            <g key={p.id} filter="url(#pkt-glow)">
+              <circle cx={pos.x} cy={pos.y} r={4.5} fill={p.color} />
+              <circle cx={pos.x} cy={pos.y} r={1.8} fill="rgba(255,255,255,0.85)" />
+            </g>
+          );
+        })}
+      </svg>
+
+      {allNodes.map(node => {
+        const isHandler = node.group === 'handler';
+        const isDead = isHandler && !node.alive;
+        const active = (nodeGlow[node.id] || 0) > 0;
+        const symbol = isDead ? '💀' : isHandler ? '⚙️' : (node.symbol || '❔');
+        const image = !isDead && !isHandler ? node.image : null;
+        const desc = isHandler ? HANDLER_INFO : (NODE_INFO[node.id] || '');
+        const extra = isHandler ? (isDead ? 'Offline' : `${Math.round(node.load)}% load`) : null;
+        const accent = nodeColor(node);
+        const ringLen = 2 * Math.PI * 10;
+
+        return (
+          <div key={node.id}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 ${isHandler ? 'cursor-pointer node-clickable' : 'cursor-default'}`}
+            style={{ left: `${node.x}%`, top: `${node.y}%` }}
+            onClick={isHandler ? () => onToggleHandler(node.id) : undefined}
+            onMouseEnter={(e) => onHover({ x: e.clientX, y: e.clientY, title: isDead ? `${node.label} (offline)` : node.label, desc, extra, symbol, image })}
+            onMouseMove={(e) => onHover(h => h && ({ ...h, x: e.clientX, y: e.clientY }))}
+            onMouseLeave={() => onHover(null)}
+          >
+            <div className={`node-card relative flex flex-col items-center justify-center px-3.5 py-2.5 ${active ? 'is-active' : ''} ${isDead ? 'is-dead' : ''}`}
+              style={{ color: accent, minWidth: isHandler ? 74 : 86 }}
+            >
+              {node.id === 'QUEUE' && queueDepth > 0 && (
+                <span className="absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full font-mono text-[10px] font-bold flex items-center justify-center"
+                  style={{ background: 'var(--path)', color: '#1a1305', boxShadow: '0 0 10px rgba(255,198,92,.5)' }}>
+                  {queueDepth}
+                </span>
+              )}
+
+              {isHandler && !isDead ? (
+                <div className="relative flex items-center justify-center mb-1" style={{ width: 26, height: 26 }}>
+                  <svg className="load-ring absolute inset-0" width="26" height="26" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" fill="none" stroke="var(--line)" strokeWidth="2" />
+                    <circle cx="12" cy="12" r="10" fill="none" strokeWidth="2" strokeLinecap="round"
+                      stroke={node.load > 75 ? 'var(--fail)' : node.load > 45 ? 'var(--path)' : 'var(--ok)'}
+                      strokeDasharray={ringLen}
+                      strokeDashoffset={ringLen * (1 - node.load / 100)} />
+                  </svg>
+                  <span className="text-[13px] leading-none relative">{symbol}</span>
+                </div>
+              ) : image ? (
+                <img src={image} alt={node.label} className="w-5 h-5 object-contain mb-1" />
+              ) : (
+                <span className="text-base leading-none mb-1">{symbol}</span>
+              )}
+
+              <span className="text-[10px] font-medium leading-none text-center" style={{ color: isDead ? 'var(--text-faint)' : 'var(--text)' }}>
+                {isDead ? 'Offline' : node.label}
+              </span>
+              {isHandler && !isDead && (
+                <span className="font-mono text-[9px] leading-none mt-1" style={{ color: 'var(--text-faint)' }}>
+                  {Math.round(node.load)}%
+                </span>
+              )}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -544,8 +577,8 @@ function Canvas({ handlers, packets, nodeGlow, getNodeById, queueDepth, onToggle
 // ── Small components ─────────────────────────────────────────────────────
 function Section({ title, children }) {
   return (
-    <div>
-      <div className="text-[11px] font-semibold tracking-wider uppercase text-neutral-500 mb-3" > {title} </div>
+    <div className="panel-section">
+      <div className="eyebrow mb-3">{title}</div>
       {children}
     </div>
   );
@@ -553,30 +586,30 @@ function Section({ title, children }) {
 
 function Stat({ label, val, col }) {
   return (
-    <div className="bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2.5" >
-      <div className="text-lg font-semibold leading-none mb-1" style={{ color: col }
-      }> {val} </div>
-      < div className="text-[10px] text-neutral-500" > {label} </div>
+    <div className="rounded-lg px-3 py-2.5" style={{ background: 'var(--bg-inset)', border: '1px solid var(--line)' }}>
+      <div className="font-mono text-lg font-semibold leading-none mb-1" style={{ color: col }}>{val}</div>
+      <div className="text-[10px]" style={{ color: 'var(--text-faint)' }}>{label}</div>
     </div>
   );
 }
 
 function Row({ label, val, warn }) {
   return (
-    <div className={`flex justify-between items-center px-3 py-2 rounded-lg ${warn ? 'bg-amber-500/10' : 'bg-neutral-950'}`
-    }>
-      <span className="text-neutral-500 text-xs" > {label} </span>
-      < span className={`font-medium text-xs ${warn ? 'text-amber-400' : 'text-neutral-200'}`}> {val} </span>
+    <div className="flex justify-between items-center px-3 py-2 rounded-lg"
+      style={warn
+        ? { background: 'rgba(255,198,92,.08)', border: '1px solid rgba(255,198,92,.2)' }
+        : { background: 'var(--bg-inset)', border: '1px solid var(--line)' }}>
+      <span className="text-xs" style={{ color: 'var(--text-faint)' }}>{label}</span>
+      <span className="font-mono font-medium text-xs" style={{ color: warn ? 'var(--path)' : 'var(--text)' }}>{val}</span>
     </div>
   );
 }
 
 function LegendDot({ color, label }) {
   return (
-    <div className="flex items-center gap-1.5" >
-      <span className="w-2 h-2 rounded-full" style={{ background: color }
-      } />
-      < span > {label} </span>
+    <div className="flex items-center gap-1.5">
+      <span className="w-2 h-2 rounded-full" style={{ background: color, boxShadow: `0 0 6px ${color}` }} />
+      <span>{label}</span>
     </div>
   );
 }
